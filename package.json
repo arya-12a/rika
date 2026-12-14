@@ -1,0 +1,19 @@
+{
+  "name": "mcp-kirs",
+  "version": "1.0.0",
+  "description": "Server MCP milik Kirs: waktu, kalkulator, cuaca, Wikipedia, catatan, hitung kata, caption.",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "start:stdio": "node server.mjs --stdio"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "type": "module"
+}
