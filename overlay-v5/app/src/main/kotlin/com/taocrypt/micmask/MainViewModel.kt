@@ -1305,8 +1305,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (_state.value.liveMonitor) viewModelScope.launch {
             repeat(60) { if (inj.liveOn) { kotlinx.coroutines.delay(800)
-                if (speakerOut()) _state.value = _state.value.copy(toast = "Pakai headset biar dengar suara berubahnya. Speaker dimatikan monitornya biar tidak feedback.")
-                else inj.setMonitor(true)
+                inj.setMonitor(true)
+                if (speakerOut()) _state.value = _state.value.copy(toast = "Suara berubah keluar speaker. Jauhkan HP dari mulut, kecilkan volume kalau bunyi denging.")
                 return@launch }; kotlinx.coroutines.delay(250) }
         }
     }
@@ -1464,7 +1464,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .putString("ai_f0", "fcpe")      // pitch FCPE, jauh lebih ringan dari RMVPE
             .putBoolean("ai_dn_in", false).putBoolean("ai_dn_out", false)
             .putInt(AiPostFx.KEY, AiPostFx.NONE)
-            .putBoolean("monitor", true)     // dengar suara berubah saat Start (dijaga dari feedback speaker)
+            .putBoolean("monitor", true)     // dengar suara berubah saat Start, termasuk lewat speaker (tanpa headset)
+            .putInt("aec_mode", 1)           // AEC3 perangkat lunak hidup: pengaman feedback speaker
             .putInt("voice_tab", 0).putInt("live_mode", 0)
             .putBoolean("fyvoice_v5_profile", true).apply()
         L.i("FYVOICE v5 profil lancar: tier=2 thread=2/2 index=0 f0=fcpe denoise=off postfx=none monitor=on")
@@ -1472,6 +1473,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun initFx() {
         current = this
         applyFyvoiceV5Profile()
+        if (!prefs.getBoolean("fyvoice_v5_speaker", false)) {
+            prefs.edit().putBoolean("monitor", true).putInt("aec_mode", 1).putBoolean("fyvoice_v5_speaker", true).apply()
+            L.i("FYVOICE v5 speaker: monitor speaker hidup + AEC3 hidup (tanpa headset)")
+        }
         _state.value = _state.value.copy(voiceTab = prefs.getInt("voice_tab", 0), sounds = SoundBoard.list(ctx), sfxTab = prefs.getInt("sfx_tab", 0), gridLayout = prefs.getBoolean("grid_layout", true),
             sfxGain = prefs.getFloat("sfx_gain", 0.8f), sfxLoop = prefs.getBoolean("sfx_loop", false),
             sfxMonFx = prefs.getBoolean("sfx_mon_fx", false), sfxMonLocal = prefs.getBoolean("sfx_mon_local", false), fx = loadFx("fx"), fxPreset = prefs.getString("fx_preset", "原声") ?: "原声",
@@ -2464,11 +2469,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * 悬浮窗（[fromFloat]）弹 Toast，4 秒内再点一次才打开。关耳返、戴着耳机时直接生效
      */
     fun requestLiveMonitor(on: Boolean, fromFloat: Boolean = false) {
-        if (!on || !speakerOut()) { setLiveMonitor(on); return }
-        if (!fromFloat) { _state.value = _state.value.copy(monSpeakerAsk = true); return }
-        val now = System.currentTimeMillis()
-        if (now - monConfirmMs <= 4000L) { monConfirmMs = 0L; L.i("UI 耳返：外放，悬浮窗二次确认打开"); setLiveMonitor(true) }
-        else { monConfirmMs = now; toast(tr("外放时开耳返会啸叫、产生回音，建议先戴耳机；4 秒内再点一次确认打开")) }
+        // FYVOICE: pengguna tidak pakai headset, monitor speaker langsung hidup tanpa dialog konfirmasi.
+        // Pengaman feedback: AEC3 (aec_mode=1) + toast peringatan denging.
+        setLiveMonitor(on)
+        if (on && speakerOut()) toast("Suara berubah keluar speaker. Jauhkan HP dari mulut, kecilkan volume kalau bunyi denging.")
     }
     fun monSpeakerDone(open: Boolean) {
         _state.value = _state.value.copy(monSpeakerAsk = false)

@@ -531,7 +531,7 @@ private fun HeroCard(vm: MainViewModel, st: UiState, mode: Int) {
                 fontSize = 12.sp, color = fg2)
             if (otherMode) Text(tr("{0} 正在运行，先回到那一页停止，再在这里开始。", listOf(tr("AI 变声"), tr("普通变声"), tr("虚拟声卡")).getOrElse(st.liveMode) { "" }),
                 fontSize = 12.sp, color = fg2)
-            if (mine && ai) Text("Profil lancar aktif: Power saving 0.5s, thread 2/2, index 0, FCPE. Pakai headset biar dengar suara berubahnya.",
+            if (mine && ai) Text("Profil lancar aktif: Power saving 0.5s, thread 2/2, index 0, FCPE. Suara berubah keluar speaker, jauhkan HP dari mulut biar tidak denging.",
                 fontSize = 12.sp, color = fg2)
             if (st.speakerMode && !st.liveOn && mode < 2) {
                 Text("Nyalakan Shizuku lewat wireless debugging, izinkan FYVOICE di Shizuku, lalu Start lagi. Tanpa Shizuku, WhatsApp tetap merekam suara asli. Di sini kamu cuma bisa rekam preview: tahan tombol di bawah, lepas, hasilnya diputar.",
