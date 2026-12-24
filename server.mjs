@@ -276,6 +276,17 @@ if (process.argv.includes("--stdio")) {
   const app = express();
   app.use(express.json());
 
+  // Auth sederhana: bila MCP_TOKEN diset, /mcp wajib header
+  // "Authorization: Bearer <token>" atau query ?key=<token>.
+  const MCP_TOKEN = process.env.MCP_TOKEN || "";
+  const cekAuth = (req, res, next) => {
+    if (!MCP_TOKEN) return next();
+    const bearer = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+    if (bearer === MCP_TOKEN || req.query.key === MCP_TOKEN) return next();
+    res.status(401).json({ jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized: token MCP salah/tidak ada" }, id: null });
+  };
+  app.use("/mcp", cekAuth);
+
   const transports = {}; // sessionId -> transport
 
   app.get("/", (_req, res) => {
